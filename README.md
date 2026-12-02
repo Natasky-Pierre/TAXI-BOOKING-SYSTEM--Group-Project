@@ -37,3 +37,4 @@ Structure/File order
 2. draftfunct.py- rules and checks that will be called by the menu /gui
 3. draftdb.py - database code + starter accounts
 4. draftmodel.py- the classes
+5. IGNORE COMMENTS(made them for my partner and I and I haven't updated some)
