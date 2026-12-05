@@ -42,6 +42,6 @@ Things I want to add/ working on adding
 
 1. datetime checks
 2. fare(this needs fixing)
-3. ascii welcome banner thingy/make menu look more creative 
+3. ascii welcome banner thingy/figure out how to make menu look more creative 
 4. add a reviews table with ratings
 5. 
