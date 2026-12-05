@@ -37,3 +37,11 @@ Structure/File order
 3. draftdb.py - database code + starter accounts
 4. draftmodel.py- the classes
 5. IGNORE COMMENTS(made them for myself and I haven't updated some)
+
+Things I want to add/ working on adding 
+
+1. datetime checks
+2. fare(this needs fixing)
+3. ascii welcome banner thingy/make menu look more creative 
+4. add a reviews table with ratings
+5. 
