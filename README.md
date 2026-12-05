@@ -1,5 +1,4 @@
-# TAXI-BOOKING-SYSTEM--Group-Project
-Group Members: Natasky Pierre and Gabriella Sieunath 
+# TAXI-BOOKING-SYSTEM--PROJECT
 
 
 
