@@ -32,8 +32,8 @@ ADMINS
 
 Structure/File order
 
-1. draftmenu.py - text based menu (gui in progress)
-2. draftfunct.py- rules and checks that will be called by the menu /gui
+1. draftmenu.py - text based menu (working on ascii art)
+2. draftfunct.py- rules and checks that will be called by the menu
 3. draftdb.py - database code + starter accounts
 4. draftmodel.py- the classes
-5. IGNORE COMMENTS(made them for my partner and I and I haven't updated some)
+5. IGNORE COMMENTS(made them for myself and I haven't updated some)
