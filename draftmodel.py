@@ -1,5 +1,5 @@
 
-# User class is the base clss/ parent class for the types of users in the app(customer, driver, admin)
+#parent class that stores related info for the types of users in the app(customer, driver, admin)
 class User:
     def __init__(self, user_id, full_name, email, username, password, address, phone_number ):  
         #details stored for each user 
@@ -8,7 +8,7 @@ class User:
         self.email = email
         self.username = username
         self.password = password
-        self.role = None                      #this is blank because a plain user doesnt have a role yet. a role will be given when the user is created as a customer, driver or admin.
+        self.role = None           #this is blank because a plain user doesnt have a role yet. this role will be assigned by the child class
         self.address = address
         self.phone_number = phone_number
 
