@@ -32,16 +32,9 @@ ADMINS
 
 Structure/File order
 
-1. draftmenu.py - text based menu (working on ascii art)
+1. draftmenu.py - text based menu 
 2. draftfunct.py- rules and checks that will be called by the menu
 3. draftdb.py - database code + starter accounts
 4. draftmodel.py- the classes
-5. IGNORE COMMENTS(made them for myself and I haven't updated some)
 
-Things I want to add/ working on adding 
 
-1. datetime checks
-2. fare(this needs fixing)
-3. ascii welcome banner thingy/figure out how to make menu look more creative 
-4. add a reviews table with ratings
-5. 
