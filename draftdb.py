@@ -85,7 +85,7 @@ def add_starter_data():
 
     driver_id = register_driver(Driver(None, None, "Macaulay Culkin", "homealone@gmail.com", "kevinshere", "christmas", "Not in Paris", "111-0000", "K4567", "Available"))
     add_vehicle(Vehicle(None, driver_id, "Jeep", "Wrangler", "Yellow", "PK1234"))
-    add_booking(Booking(None, customer_id, None, "Supermarket", "Home", "2027-09-05 08:00", None, 50.0, "Requested"))
+    add_booking(Booking(None, customer_id, None, "Supermarket", "Home", "2027-09-05 08:00", None, 50.00, "Requested"))
 
 
 
