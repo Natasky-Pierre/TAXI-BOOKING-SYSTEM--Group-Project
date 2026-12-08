@@ -1,14 +1,15 @@
 import sqlite3
 
+from datetime import datetime
 from draftmodel import User, Customer, Driver, Admin, Booking, Vehicle 
 from draftdb import setup 
 from draftdb import register_user, register_driver, add_vehicle, get_vehicles, login_user, add_booking, start_booking, get_customer_bookings, get_driver_bookings, get_all_bookings, complete_booking, cancel_booking, set_driver_status, driver_overlap_check, assign_driver, get_user_fullname, get_driver_fullname, get_drivers_info 
-BOOKING_FARE = 50.00  #flat rate fare when a customer creates a booking 
+BOOKING_FARE = 50.00  #fixed fare when a customer creates a booking 
 
 
 
 def start_app():
-    ##creates the db tables with deafult users(admin,customer and driver) when app runs
+    ##creates the db tables with default users(admin,customer and driver) when app runs
     setup()
 
 
@@ -114,6 +115,15 @@ def create_booking(customer, pickup_location, dropoff_location, pickup_time):
     if pickup_location == "" or dropoff_location == "" or pickup_time == "":
         return False, "Please fill in every field."
 
+    try:
+        time= datetime.strptime(pickup_time, "%Y-%m-%d %H:%M")
+    except ValueError: 
+        return False, "Please enter the date and time in the correct format."
+    if time <= datetime.now():
+        return False, "The pickup time is invalid, must be in the future."
+    pickup_time = time.strftime("%Y-%m-%d %H:%M")
+    
+
     #booking created using customer id 
     booking = Booking(None, customer.user_id, None, pickup_location, dropoff_location, pickup_time, None, BOOKING_FARE, "Requested")
     add_booking(booking) #adds new booking to db 
@@ -153,6 +163,11 @@ def complete_driver_booking(driver, booking_id, dropoff_time):
     #checks that dropoff time and booking id have been provided
     if dropoff_time == "" or booking_id is None:
         return False, "Please provide the booking ID and dropoff time."
+    try:
+        time= datetime.strptime(dropoff_time, "%Y-%m-%d %H:%M")
+    except ValueError: 
+            return False, "Please enter the date and time in the correct format."
+    dropoff_time = time.strftime("%Y-%m-%d %H:%M")
 
     return complete_booking(driver, booking_id, dropoff_time)  #sends info to db function to complete booking
 
