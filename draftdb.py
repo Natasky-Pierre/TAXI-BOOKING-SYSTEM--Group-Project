@@ -1,6 +1,6 @@
 import os
 import sqlite3
-
+#creates db file path 
 DB_FILE = os.path.join(os.path.dirname(__file__),"drafttables.db" )
 from draftmodel import User, Customer, Driver, Admin, Vehicle, Booking
 
@@ -12,7 +12,7 @@ def connect_db ():
     return connection 
 
 
-#allows chnages to be made to the database and saves the changes. returns the id of the new row created 
+#allows changes to be made to the database and saves the changes. returns the id of the new row created 
 def run(sql, values = ()):
     connection = connect_db()
     cursor = connection.cursor()
@@ -73,16 +73,19 @@ def setup():
                 booking_status TEXT NOT NULL,
                 FOREIGN KEY (customer_id) REFERENCES users (user_id),
                 FOREIGN KEY (driver_id) REFERENCES drivers (driver_id)   
-                )""")   #need to add full name because only ids arent sufficient for checks
+                )""")   
+    
     if len(fetch("SELECT * FROM users WHERE role = 'Admin'")) == 0:
         add_starter_data()  #adds starter accounts/data for tests 
 
+#creates sample admin, customer, driver and booking for testing
 def add_starter_data():
     register_user(Admin(None, "First Admin", "adminrocks@gmail.com", "bossadmin", "admin123", "45 Admin Ave", "333-0000"))
-    register_user(Customer(None, "Jack Black", "kungfupanda@gmail.com", "dragonwarrior", "ilovenoodles", "Valley of Peace", "444-0000"))
+    customer_id = register_user(Customer(None, "Jack Black", "kungfupanda@gmail.com", "dragonwarrior", "ilovenoodles", "Valley of Peace", "444-0000"))
 
     driver_id = register_driver(Driver(None, None, "Macaulay Culkin", "homealone@gmail.com", "kevinshere", "christmas", "Not in Paris", "111-0000", "K4567", "Available"))
     add_vehicle(Vehicle(None, driver_id, "Jeep", "Wrangler", "Yellow", "PK1234"))
+    add_booking(Booking(None, customer_id, None, "Supermarket", "Home", "2027-09-05 08:00", None, 50.0, "Requested"))
 
 
 
@@ -106,7 +109,7 @@ def register_user(user):
     return run(sql, values)  
 
     
-#cehcks usernames + passwords against db + returns the user object  if login is successful
+#checks usernames + passwords against db + returns the user object  if login is successful
 def login_user(username, password):
     sql = "SELECT * FROM users WHERE username = ?"
     rows = fetch(sql, (username,))
@@ -140,7 +143,7 @@ def login_user(username, password):
             user_row['address'],
             user_row['phone_number']
         )
-    ##same as customer
+    #same as customer
     elif user_row['role'] == 'Driver':
         driver_rows = fetch("SELECT * FROM drivers WHERE user_id = ?", (user_row['user_id'],)) #gets additional info from drivers table 
         if not driver_rows:
@@ -374,12 +377,14 @@ def get_all_bookings():
 
     return bookings 
 
+
 #looks up a users full name from their user id
 def get_user_fullname(user_id):
     rows = fetch("SELECT full_name FROM users WHERE user_id = ?", (user_id,))
     if not rows:
         return "Not Found"
     return rows[0]['full_name']
+
 
 #looks up a drivers full name from their driver id
 def get_driver_fullname(driver_id):
@@ -394,6 +399,7 @@ def get_driver_fullname(driver_id):
         return "Not Found"
     return rows[0]['full_name']
 
+#gets driver info by joining driver and user table and connects vehicle
 def get_drivers_info():
     return fetch("""
         SELECT drivers.driver_id, users.full_name, drivers.driver_status, drivers.license_number
@@ -402,6 +408,8 @@ def get_drivers_info():
         LEFT JOIN vehicles ON vehicles.driver_id = drivers.driver_id
         ORDER BY users.full_name
     """)
+
+
 
 
 #records the dropofff time + changes booking status to 'completed'(a booking must be in progress and assigned)
@@ -413,18 +421,19 @@ def complete_booking(driver, booking_id, dropoff_time):
             """
             UPDATE bookings
             SET dropoff_time = ?, booking_status = 'Completed'
-            WHERE booking_id = ? AND booking_status = 'In Progress' AND driver_id = ?
+            WHERE booking_id = ? AND booking_status = 'In Progress' AND driver_id = ? AND pickup_time < ?
             """,
-            (dropoff_time, booking_id, driver.driver_id)
+            (dropoff_time, booking_id, driver.driver_id, dropoff_time)
         )
         changed = cursor.rowcount
 
     connection.close()
 
     if changed == 1:  #one booking was completed (like a confirmation)
-        return True, "Booking completed successfully."
+        rows = fetch ("SELECT fare from bookings WHERE booking_id = ?", (booking_id,))
+        return True, "Booking completed successfully. To be paid: $" + str(rows[0]['fare'])
     
-    return False, "Booking not found, not in progress or not assigned to you."
+    return False, "Could not complete booking. Please check booking ID and dropoff time. "
 
 
 
@@ -473,7 +482,7 @@ def set_driver_status(driver, new_driver_status):
 
 
 
-#checks whether a driver has a booking at the same pickup time (only assigned and in progress bookings) - might change because of limitations 
+#checks whether a driver has a booking at the same pickup time (only assigned and in progress bookings)  
 def driver_overlap_check(driver_id, pickup_time):
     sql = """
         SELECT * FROM bookings
